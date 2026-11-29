@@ -126,7 +126,7 @@ When you see that the server is running, continue with **Open the application**.
 
 ---
 
-## 🍎 macOS (Terminal)
+##  macOS (Terminal)
 
 ### 1. Open Terminal
 
