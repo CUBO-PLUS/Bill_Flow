@@ -40,6 +40,8 @@ button, input { font: inherit; color: inherit; }
 .brand { font-weight: 700; font-size: 1rem; padding: 0 0.375rem 0.875rem; }
 .nav { display: block; font-size: 0.875rem; padding: 0.5625rem 0.625rem; border-radius: 0.375rem; color: var(--muted); text-decoration: none; background: none; border: 1px solid transparent; text-align: left; cursor: pointer; }
 .nav.active { color: var(--fg); border-color: var(--ink); font-weight: 600; }
+.nav-admin { background: #f97316; color: #1c1c1c; font-weight: 700; }
+.nav-admin:hover { background: #ea580c; }
 .side-foot { margin-top: auto; border-top: 1px dashed var(--line); padding-top: 0.75rem; color: var(--muted); font-size: 0.75rem; }
 
 /* Main */
@@ -136,8 +138,7 @@ dialog .search:disabled { background: #e4e4e0; color: #9a9a94; cursor: not-allow
   <aside class="side">
     <div class="brand">Bill Flow</div>
     <button class="nav active" type="button">+ Record sale</button>
-    {% if session['es_admin'] %}<a class="nav" href="{{ url_for('panel') }}">Administrator dashboard</a>{% endif %}
-    <a class="nav" href="{{ url_for('logout') }}">Log out</a>
+    {% if session['es_admin'] %}<a class="nav nav-admin" href="{{ url_for('panel') }}">Administrator dashboard</a>{% endif %}
     <div class="side-foot">
       Role: <b>{{ session['rol'] }}</b><br>
       User: <span>{{ session['username'] }}</span>

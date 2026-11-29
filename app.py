@@ -17,7 +17,6 @@ import esquema
 from menu_en import MENU_EN
 import recibo_pdf
 import precios_btc
-from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "demo-change-key")
@@ -65,9 +64,7 @@ def guardar_datos_fiscales(venta_id, datos):
 ROL_ASISTENTE = "Cashier Assistant"
 ROL_ADMIN = "Administrator"
 
-# True  = "Administrator" can be chosen at sign-up (for the demo).
-# False = sign-up only creates "Cashier Assistant" users.
-PERMITIR_REGISTRO_ADMIN = True
+USUARIO_DEFECTO = "Fatima"  # user the app opens with (no login screen)
 
 
 def get_db():
@@ -213,17 +210,23 @@ init_db()
 
 
 def login_required(view):
+    """There is no login screen: every visit works as the default administrator."""
     @wraps(view)
     def wrapper(*args, **kwargs):
-        if "user_id" not in session:
-            return redirect(url_for("login"))
-        # If the session belongs to a user that no longer exists, it is invalidated.
-        row = get_db().execute(
-            "SELECT 1 FROM empleado WHERE id = ? AND nombre_usuario = ?",
-            (session["user_id"], session.get("username"))).fetchone()
-        if not row:
-            session.clear()
-            return redirect(url_for("login"))
+        db = get_db()
+        db.execute(
+            "INSERT OR IGNORE INTO empleado (rol_id, nombre_usuario) "
+            "VALUES ((SELECT id FROM rol WHERE nombre = ?), ?)",
+            (ROL_ADMIN, USUARIO_DEFECTO))
+        db.commit()
+        row = db.execute(
+            "SELECT e.id, e.nombre_usuario, r.nombre AS rol "
+            "FROM empleado e JOIN rol r ON r.id = e.rol_id "
+            "WHERE e.nombre_usuario = ?", (USUARIO_DEFECTO,)).fetchone()
+        session["user_id"] = row["id"]
+        session["username"] = row["nombre_usuario"]
+        session["rol"] = row["rol"]
+        session["es_admin"] = row["rol"] == ROL_ADMIN
         return view(*args, **kwargs)
     return wrapper
 
@@ -241,62 +244,6 @@ def admin_required(view):
 @app.route("/")
 def index():
     return redirect(url_for("nueva_venta"))
-
-
-@app.route("/registro", methods=["GET", "POST"])
-def register():
-    if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
-        quiere_admin = request.form.get("rol") == "admin"
-
-        if not username or not password:
-            flash("Enter a username and a password.")
-        else:
-            rol = ROL_ADMIN if (quiere_admin and PERMITIR_REGISTRO_ADMIN) else ROL_ASISTENTE
-            db = get_db()
-            try:
-                db.execute(
-                    "INSERT INTO empleado (rol_id, nombre_usuario, password_hash) "
-                    "VALUES ((SELECT id FROM rol WHERE nombre = ?), ?, ?)",
-                    (rol, username, generate_password_hash(password)),
-                )
-                db.commit()
-                flash("User created. You can now log in.")
-                return redirect(url_for("login"))
-            except sqlite3.IntegrityError:
-                flash("That username already exists.")
-
-    return render_template("register.html", permitir_admin=PERMITIR_REGISTRO_ADMIN)
-
-
-@app.route("/login", methods=["GET", "POST"])
-def login():
-    if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
-        row = get_db().execute(
-            "SELECT e.id, e.nombre_usuario, e.password_hash, r.nombre AS rol "
-            "FROM empleado e JOIN rol r ON r.id = e.rol_id "
-            "WHERE e.nombre_usuario = ?", (username,)
-        ).fetchone()
-
-        if row and row["password_hash"] and check_password_hash(row["password_hash"], password):
-            session.clear()
-            session["user_id"] = row["id"]
-            session["username"] = row["nombre_usuario"]
-            session["rol"] = row["rol"]
-            session["es_admin"] = row["rol"] == ROL_ADMIN
-            return redirect(url_for("nueva_venta"))
-        flash("Incorrect username or password.")
-
-    return render_template("login.html")
-
-
-@app.route("/logout")
-def logout():
-    session.clear()
-    return redirect(url_for("login"))
 
 
 VENTAS_SQL = """
@@ -915,4 +862,4 @@ def f14_csv():
 
 
 if __name__ == "__main__":
-    app.run(debug=False, host="0.0.0.0", port=int(os.environ.get("PORT", 5001)))
+    app.run(debug=False, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", 5001)))

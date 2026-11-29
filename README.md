@@ -6,7 +6,7 @@ It uses the schema in `restaurante_db.sql` (dishes, sales, sale lines, document 
 
 ## What you can do
 
-- **Sign up** with a username and password, and choose your role.
+- **Open directly** on the Record sale screen, with no sign-up or login.
 - **Record sales** with dish, quantity, document type and payment method (including Bitcoin).
 - **Advance the DTE status** (from step 1 to 5) as an administrator.
 - **View the database** from the **Data** button in the administrator panel.
@@ -260,9 +260,9 @@ With the server running, open your browser and go to:
 
 ## First use (demo)
 
-1. **Sign up:** choose a username, a password and your role.
-2. **If you are a cashier:** record a sale by choosing a dish, quantity, document type and payment method. You will only see your own sales.
-3. **If you are an administrator:** you will see all employees and all sales. From here you advance the DTE status (step 1 to 5).
+1. **The app opens automatically** as the administrator `Fatima`; there is no login.
+2. **Record a sale** by choosing a dish, quantity, document type and payment method.
+3. **Administrator dashboard (orange button):** see all employees and sales, and advance the DTE status (step 1 to 5).
 4. **Data button (green, top right):** opens `/data`, showing the real schema of `restaurante.db`: tables, primary keys (PK), foreign keys (FK), row counts and latest rows. It refreshes automatically when users or sales are added.
 
 ---
@@ -285,8 +285,9 @@ On Windows, use `python` instead of `python3`.
 
 In `app.py`:
 
-- `PERMITIR_REGISTRO_ADMIN = True` lets users choose **Administrator** when signing up (for the demo).
-- Set it to `False` if you want sign-up to create only Cashier Assistants.
+- `USUARIO_DEFECTO = "Fatima"` is the user the app opens with.
+
+The server only accepts connections from this computer. `HOST=0.0.0.0 python3 app.py` opens it to your network, where **anyone gets administrator access**.
 
 Data is stored in `restaurante.db` (SQLite). That database is created automatically from `restaurante_db.sql` the first time you run the app.
 
@@ -374,4 +375,4 @@ python3 app.py
 
 ## Security
 
-Passwords are stored as hashes (scrypt with salt), not as plain text. This demo **has no HTTPS or CSRF protection**, so do not expose it to the internet as it is.
+This demo **has no login, HTTPS or CSRF protection**, so do not expose it to the internet as it is.
