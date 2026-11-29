@@ -8,7 +8,7 @@ It uses the schema in `restaurante_db.sql` (dishes, sales, sale lines, document 
 
 - **Open directly** on the Record sale screen, with no sign-up or login.
 - **Record sales** with dish, quantity, document type and payment method (including Bitcoin).
-- **Advance the DTE status** (from step 1 to 5) as an administrator.
+- **Advance the DTE status** You will receive the DTE immediately after submitting a sale. You can find the DTE PDF by clicking the orange **Administrator Dashboard** button and then selecting **DTE Details**.
 - **View the database** from the **Data** button in the administrator panel.
 
 ## Bitcoin payments
